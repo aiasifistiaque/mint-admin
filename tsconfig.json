@@ -49,7 +49,15 @@
     ".next-sbcheck/types/**/*.ts",
     ".next-sbcheck/dev/types/**/*.ts",
     ".next-admin5021/types/**/*.ts",
-    ".next-admin5021/dev/types/**/*.ts"
+    ".next-admin5021/dev/types/**/*.ts",
+    ".next-tenant5083/types/**/*.ts",
+    ".next-tenant5083/dev/types/**/*.ts",
+    ".next-sb31/types/**/*.ts",
+    ".next-sb31/dev/types/**/*.ts",
+    ".next-tenant5081/types/**/*.ts",
+    ".next-tenant5081/dev/types/**/*.ts",
+    ".next-tenantaf/types/**/*.ts",
+    ".next-tenantaf/dev/types/**/*.ts"
   ],
   "exclude": [
     "node_modules"

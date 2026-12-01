@@ -66,6 +66,8 @@ const GUIDE_OF: Record<string, string> = {
 	orders: 'widgets',
 	payments: 'payments',
 	stripe: 'payments',
+	sslcommerz: 'payments',
+	bkash: 'payments',
 	'return-pages': 'payments',
 	'payments-list': 'payments',
 	coming: 'payments',
@@ -90,6 +92,7 @@ const GUIDE_OF: Record<string, string> = {
 	websites: 'websites',
 	'site-setup': 'websites',
 	'site-general': 'websites',
+	'site-theme': 'websites',
 	'site-contact': 'websites',
 	'site-seo': 'websites',
 	'server-side': 'websites',
@@ -104,7 +107,6 @@ const GUIDE_OF: Record<string, string> = {
 	analytics: 'analytics',
 	'connect-ai': 'connect-ai',
 	start: 'site-builder',
-	'site-theme': 'websites',
 };
 
 const GuideLink: FC<{ section: string; label?: string }> = ({ section, label = 'How this works' }) => (

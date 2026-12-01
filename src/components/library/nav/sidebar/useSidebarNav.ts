@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { sidebarData as fallback, useAppSelector, useGetQuery, useGetSelfQuery } from '../..';
-import { homeHref } from '../../config/lib/constants/panel';
+import { IS_TENANT_PANEL, homeHref } from '../../config/lib/constants/panel';
 
 const COLLAPSED_KEY = 'emint_sidebar_collapsed';
 
@@ -55,7 +55,7 @@ const useSidebarNav = () => {
 	const { selected } = useAppSelector((state: any) => state.route);
 
 	// The tenant panel shows the organization it's working in.
-	const title = self?.organization?.name || self?.shop?.name || process.env.NEXT_PUBLIC_STORE_NAME || 'Admin';
+	const title = self?.organization?.name || self?.shop?.name || process.env.NEXT_PUBLIC_STORE_NAME || (IS_TENANT_PANEL ? 'MINT' : 'Admin');
 
 	const isLoading = isFetching || !Array.isArray(sidebarData);
 	const source: NavItem[] = useMemo(

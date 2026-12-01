@@ -6,7 +6,9 @@ import { CloseButton, Drawer, Flex, IconButton, Portal } from '@chakra-ui/react'
 import { Menu } from 'lucide-react';
 
 import { useGetSelfQuery } from '../../';
+import { IS_TENANT_PANEL } from '../../config/lib/constants/panel';
 import MobileSidebar from './MobileSidebar';
+import SidebarBrand from './sidebar-components/SidebarBrand';
 
 /**
  * The navbar's menu button on phones, and the drawer it opens: a panel from
@@ -18,7 +20,7 @@ const SideDrawer = () => {
 	const pathname = usePathname();
 	const { data } = useGetSelfQuery({});
 
-	const title = data?.organization?.name || data?.shop?.name || process.env.NEXT_PUBLIC_STORE_NAME || 'Admin';
+	const title = data?.organization?.name || data?.shop?.name || process.env.NEXT_PUBLIC_STORE_NAME || (IS_TENANT_PANEL ? 'MINT' : 'Admin');
 
 	// A link to the page already open doesn't change the path; one that does
 	// (or the back button) closes the drawer either way.
@@ -73,15 +75,10 @@ const SideDrawer = () => {
 							borderBottomWidth='1px'
 							borderColor='sidebar.borderBottom.light'
 							_dark={{ borderColor: 'sidebar.borderBottom.dark' }}>
-							<Drawer.Title
-								color='sidebar.headerText.light'
-								_dark={{ color: 'sidebar.headerText.dark' }}
-								fontSize='22px'
-								fontWeight='400'
-								fontFamily='Bebas Neue'
-								lineHeight='1'
-								truncate>
-								{title}
+							<Drawer.Title asChild>
+								<div>
+									<SidebarBrand title={title} size='xl' fontSize='22px' />
+								</div>
 							</Drawer.Title>
 							<Drawer.CloseTrigger
 								asChild

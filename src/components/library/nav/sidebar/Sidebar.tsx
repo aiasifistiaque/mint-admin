@@ -1,5 +1,5 @@
 'use client';
-import { FlexProps, Heading, Stack, Text } from '@chakra-ui/react';
+import { FlexProps, Stack, Text } from '@chakra-ui/react';
 import { ReactNode, FC, useEffect, useRef } from 'react';
 import SidebarItem from './SidebarItem';
 import useSidebarNav, { NavItem } from './useSidebarNav';
@@ -12,6 +12,7 @@ import {
 	SidebarSection,
 } from './sidebar-components';
 import Link from 'next/link';
+import SidebarBrand from './sidebar-components/SidebarBrand';
 
 const Sidebar: FC<FlexProps & { closeBtn?: ReactNode }> = ({ closeBtn, ...props }) => {
 	const {
@@ -68,13 +69,7 @@ const Sidebar: FC<FlexProps & { closeBtn?: ReactNode }> = ({ closeBtn, ...props 
 	return (
 		<>
 			<SidebarLogo>
-				<Heading
-					color='sidebar.headerText.light'
-					_dark={{ color: 'sidebar.headerText.dark' }}
-					size='lg'
-					fontFamily='Bebas Neue'>
-					{title}
-				</Heading>
+				<SidebarBrand title={title} />
 				{closeBtn && closeBtn}
 			</SidebarLogo>
 
