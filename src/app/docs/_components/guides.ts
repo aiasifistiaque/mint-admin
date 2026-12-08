@@ -1,4 +1,4 @@
-import { Blocks, Building2, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, Palette, PanelLeft, ShieldCheck } from 'lucide-react';
+import { Blocks, Building2, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -115,6 +115,19 @@ export const GUIDES: Guide[] = [
 			{ id: 'upload', title: 'Uploading' },
 			{ id: 'trash', title: 'Trash' },
 			{ id: 'shortcuts', title: 'Keyboard shortcuts' },
+		],
+	},
+	{
+		href: '/docs/email-check',
+		title: 'Email checker',
+		name: 'Email checker',
+		description: 'Check whether an email address is well formed and whether its domain can receive mail.',
+		icon: MailCheck,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'use', title: 'Checking an address' },
+			{ id: 'results', title: 'Reading the results' },
+			{ id: 'limits', title: 'What it can’t tell you' },
 		],
 	},
 	{
