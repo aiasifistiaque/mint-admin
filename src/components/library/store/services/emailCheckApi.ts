@@ -8,7 +8,7 @@ import mainApi from './mainApi';
 export type EmailCheckStatus = 'pass' | 'warn' | 'fail' | 'skip' | 'error';
 
 export type EmailCheckItem = {
-	key: 'format' | 'domain' | 'mx';
+	key: 'format' | 'domain' | 'mx' | 'mailbox';
 	label: string;
 	status: EmailCheckStatus;
 	detail: string;
@@ -27,7 +27,7 @@ export type EmailCheckResult = {
 
 export const emailCheckApi = mainApi.injectEndpoints({
 	endpoints: builder => ({
-		checkEmailAddress: builder.mutation<EmailCheckResult, { email: string }>({
+		checkEmailAddress: builder.mutation<EmailCheckResult, { email: string; deep?: boolean }>({
 			query: body => ({ url: 'tools/email-check', method: 'POST', body }),
 		}),
 	}),

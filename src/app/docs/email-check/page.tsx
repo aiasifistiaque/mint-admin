@@ -15,6 +15,7 @@ const SECTIONS = [
 	{ id: 'what', title: 'What it is' },
 	{ id: 'use', title: 'Checking an address' },
 	{ id: 'results', title: 'Reading the results' },
+	{ id: 'mailbox', title: 'The mailbox check' },
 	{ id: 'verdicts', title: 'Valid, risky, invalid' },
 	{ id: 'limits', title: 'What it can’t tell you' },
 ];
@@ -45,7 +46,7 @@ const EmailCheckDocs = () => {
 						id='what'
 						title='What it is'>
 						<P>
-							The Email checker tells you whether an address could receive mail, without sending it anything. It runs three
+							The Email checker tells you whether an address could receive mail, without sending it anything. It runs four
 							checks, all free:
 						</P>
 						<Terms
@@ -54,6 +55,7 @@ const EmailCheckDocs = () => {
 								['Email format', 'The address is shaped like one — a name, an @, and a real domain such as example.com.'],
 								['Domain resolution', 'The domain exists and points to a server (its A or AAAA records).'],
 								['Mail server configuration', 'The domain names the servers that take its mail (its MX records).'],
+								['Mailbox (SMTP)', 'The domain’s mail server says it would take mail for this exact address.'],
 							]}
 						/>
 					</Section>
@@ -65,7 +67,10 @@ const EmailCheckDocs = () => {
 							ordered
 							items={[
 								<>Open Email checker and type or paste an address.</>,
-								<>It checks by itself a moment after you stop typing. Press Enter, or Check, to check right away.</>,
+								<>
+									The first three checks run by themselves a moment after you stop typing. Press Check, or Enter, to also run the
+									mailbox check — it takes a few seconds.
+								</>,
 								<>Addresses you checked are listed under the result. Click one to check it again.</>,
 							]}
 						/>
@@ -95,14 +100,51 @@ const EmailCheckDocs = () => {
 					</Section>
 
 					<Section
+						id='mailbox'
+						title='The mailbox check'>
+						<P>
+							Press Check and Mint connects to the domain’s mail server and starts an email to the address, then stops before
+							sending anything. The server’s reply says whether it would take the mail. Its exact words are shown under the check.
+						</P>
+						<Terms
+							head={['Result', 'Meaning']}
+							rows={[
+								['Passed', 'The server says the mailbox exists.'],
+								['Failed', 'The server says the mailbox doesn’t exist or is disabled.'],
+								[
+									'Warning (catch-all)',
+									'The server accepts any address at this domain, even a made-up one, so its “yes” doesn’t prove this one is real.',
+								],
+								['No answer', 'The server wouldn’t say: see below.'],
+							]}
+						/>
+						<P>Some servers won’t answer this kind of question at all:</P>
+						<List
+							items={[
+								<>Outlook, Microsoft 365 and Yahoo often refuse it, so their addresses usually show No answer.</>,
+								<>Some servers say “try later” to anyone they haven’t seen before. Check again in a few minutes.</>,
+								<>If the network blocks port 25, no server can be reached.</>,
+							]}
+						/>
+						<Note>
+							No answer never makes an address risky or invalid: the verdict then comes from the first three checks. An answer
+							is remembered for 10 minutes, and the mailbox check runs at most 20 times a minute so mail servers don’t start
+							refusing Mint.
+						</Note>
+					</Section>
+
+					<Section
 						id='verdicts'
 						title='Valid, risky, invalid'>
 						<Terms
 							head={['Verdict', 'When']}
 							rows={[
-								['Valid', 'All three checks passed.'],
-								['Risky', 'Nothing failed, but something gave a warning or didn’t answer.'],
-								['Invalid', 'Any check failed: a malformed address, a domain that doesn’t exist, or one that accepts no mail.'],
+								['Valid', 'Every check that ran passed.'],
+								['Risky', 'Nothing failed, but something gave a warning (like a catch-all server) or a DNS lookup didn’t answer.'],
+								[
+									'Invalid',
+									'Any check failed: a malformed address, a domain that doesn’t exist or accepts no mail, or a mailbox the server says doesn’t exist.',
+								],
 							]}
 						/>
 						<Note>
@@ -115,12 +157,11 @@ const EmailCheckDocs = () => {
 						id='limits'
 						title='What it can’t tell you'>
 						<P>
-							These checks show that mail to the domain has somewhere to go. They can’t tell whether this exact mailbox exists,
-							whether it’s full, or whether it belongs to a real person.
+							Without the mailbox check, these checks only show that mail to the domain has somewhere to go. Even a mailbox that
+							passes can be full, ignored, or not belong to a real person, and many servers won’t answer at all.
 						</P>
 						<Note tone='warn'>
-							A “Valid” address at a real domain can still bounce if the name before the @ is wrong. Only an email that someone
-							confirms proves an address works.
+							Only an email that someone confirms proves an address works. Use the checker to catch mistakes, not as proof.
 						</Note>
 					</Section>
 				</Box>

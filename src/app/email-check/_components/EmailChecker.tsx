@@ -11,8 +11,9 @@ import { docsPath } from '@/components/library/config/lib/constants/panel';
 /**
  * Email checker (super admin): type an address and it's checked as you go —
  * its format, whether its domain resolves (A/AAAA) and whether the domain
- * has mail servers (MX). The lookups run on the backend
- * (POST /admin/api/tools/email-check); all three are free.
+ * has mail servers (MX). Check / Enter also asks the mail server about the
+ * mailbox over SMTP (deep). The lookups run on the backend
+ * (POST /admin/api/tools/email-check); all are free.
  */
 
 const GUIDE = docsPath('/docs/email-check');
@@ -39,6 +40,7 @@ const WHAT: Record<EmailCheckItem['key'], string> = {
 	format: 'The address is shaped like one: name@domain.ending',
 	domain: 'The domain exists and points somewhere (A / AAAA records)',
 	mx: 'The domain says where its mail goes (MX records)',
+	mailbox: 'The mail server would take mail for this address — asked over SMTP, nothing is sent',
 };
 
 const STATUS: Record<EmailCheckStatus, { label: string; color: string; Icon: any }> = {
@@ -65,7 +67,9 @@ const Records: FC<{ check: EmailCheckItem }> = ({ check }) => {
 			? [...(r.a || []).map((x: string) => `A     ${x}`), ...(r.aaaa || []).map((x: string) => `AAAA  ${x}`)]
 			: check.key === 'mx' && Array.isArray(r)
 				? r.map((x: any) => `MX    ${String(x.priority).padStart(3)}  ${x.exchange}`)
-				: [];
+				: check.key === 'mailbox' && r?.host
+					? [`Server  ${r.host}`, ...(r.reply ? [`Reply   ${r.reply}`] : []), ...(r.cached ? ['(answer from the last 10 minutes)'] : [])]
+					: [];
 	if (!lines.length) return null;
 	return (
 		<Box
@@ -114,6 +118,7 @@ const CheckRow: FC<{ check: EmailCheckItem }> = ({ check }) => {
 						variant='subtle'>
 						Free
 					</Badge>
+					{check.key === 'mailbox' && <DocLink section='mailbox' />}
 				</Flex>
 				<Text
 					fontSize='12px'
@@ -163,16 +168,22 @@ const EmailChecker: FC = () => {
 	const [failed, setFailed] = useState<string | null>(null);
 	const [recent, setRecent] = useState<EmailCheckResult[]>([]);
 	const [check, { isLoading }] = useCheckEmailAddressMutation();
-	// Only the answer for what's in the box now is shown; earlier ones that come back late are dropped.
+	// Only the newest request's answer is shown; earlier ones that come back late are dropped.
 	const latest = useRef('');
+	const seq = useRef(0);
+	const [asking, setAsking] = useState(false);
 
-	const run = async (value: string) => {
+	/** `deep` also asks the mail server about the mailbox (slow) — the Check button, Enter, or a past address. */
+	const run = async (value: string, deep = false) => {
 		const v = value.trim();
 		if (!v) return;
 		latest.current = v;
+		const id = ++seq.current;
 		setFailed(null);
-		const res = await check({ email: v });
-		if (latest.current !== v) return;
+		setAsking(deep);
+		const res = await check({ email: v, deep });
+		if (seq.current !== id) return;
+		setAsking(false);
 		if ('data' in res && res.data) {
 			const data = res.data;
 			setResult(data);
@@ -187,14 +198,15 @@ const EmailChecker: FC = () => {
 	useEffect(() => {
 		const v = email.trim();
 		if (!looksReady(v) || v === latest.current) return;
-		const t = setTimeout(() => run(v), 600);
+		// Re-checked when the timer fires: Enter may have started a (deep) check of this address meanwhile.
+		const t = setTimeout(() => v !== latest.current && run(v), 600);
 		return () => clearTimeout(t);
 		// eslint-disable-next-line react-hooks/exhaustive-deps
 	}, [email]);
 
 	const onSubmit = (e: FormEvent) => {
 		e.preventDefault();
-		run(email);
+		run(email, true);
 	};
 
 	const shown = result;
@@ -206,7 +218,7 @@ const EmailChecker: FC = () => {
 			gap={5}>
 			<Panel
 				title='Check an address'
-				subtitle='It checks by itself when you stop typing. Press Enter to check right away.'
+				subtitle='Format and DNS are checked as you type. Press Check or Enter to also ask the mail server about the mailbox.'
 				actions={<DocLink section='use' />}>
 				<Box
 					as='form'
@@ -228,9 +240,9 @@ const EmailChecker: FC = () => {
 						/>
 						<Button
 							type='submit'
-							disabled={!email.trim() || isLoading}
+							disabled={!email.trim() || asking}
 							minW='100px'>
-							{isLoading ? <Spinner size='sm' /> : 'Check'}
+							{asking ? <Spinner size='sm' /> : 'Check'}
 						</Button>
 					</Flex>
 				</Box>
@@ -286,7 +298,11 @@ const EmailChecker: FC = () => {
 						borderColor='border.muted'
 						fontSize='12px'
 						color='fg.muted'>
-						These checks show the domain can receive mail. They can’t tell whether this exact mailbox exists.
+						{shown.checks.some(c => c.key === 'mailbox' && (c.status === 'pass' || c.status === 'warn'))
+							? 'Even a mailbox the server accepts can be full, ignored, or not belong to a real person.'
+							: shown.checks.some(c => c.key === 'mailbox' && c.status === 'skip')
+								? 'Format and DNS show the domain can receive mail. Press Check to also ask about this mailbox.'
+								: 'Only an email someone confirms proves an address works.'}
 					</Text>
 				</Panel>
 			) : (
@@ -300,7 +316,7 @@ const EmailChecker: FC = () => {
 						px={5}
 						color='fg.muted'>
 						{isLoading ? <Spinner size='sm' /> : <CircleDashed size={20} />}
-						<Text fontSize='sm'>{isLoading ? 'Checking…' : 'Type an email address to check it.'}</Text>
+						<Text fontSize='sm'>{isLoading ? (asking ? 'Asking the mail server…' : 'Checking…') : 'Type an email address to check it.'}</Text>
 					</Flex>
 				</Panel>
 			)}
@@ -318,7 +334,7 @@ const EmailChecker: FC = () => {
 								as='button'
 								onClick={() => {
 									setEmail(r.email);
-									run(r.email);
+									run(r.email, true);
 								}}
 								w='full'
 								textAlign='left'
