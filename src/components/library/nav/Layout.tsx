@@ -1,6 +1,6 @@
 'use client';
 
-import { FC, memo, useEffect, ReactNode } from 'react';
+import { FC, memo, useEffect, useState, ReactNode } from 'react';
 import { Flex, Heading, IconButton, useMediaQuery, FlexProps, HeadingProps } from '@chakra-ui/react';
 import { useRouter } from 'next/navigation';
 import { ArrowLeft } from 'lucide-react';
@@ -14,7 +14,7 @@ import { useIsMobile, useAppDispatch } from '../hooks';
 import { unselectAll, useGetQuery, navigate } from '../store';
 import { padding, sizes } from '../config';
 import Footer from './Footer';
-import { HOME, IS_TENANT_PANEL, getProjectSlug, tabTitle } from '../config/lib/constants/panel';
+import { IS_TENANT_PANEL, getProjectSlug, tabTitle } from '../config/lib/constants/panel';
 import { useWorkspace } from '../tenant/useWorkspace';
 import WorkspaceSwitcher from '../tenant/WorkspaceSwitcher';
 
@@ -29,17 +29,34 @@ const ICON_SIZE = 17;
  */
 const MemoSidebar = memo(Sidebar);
 
+// Pages this tab has shown through the app itself (module state outlives the
+// per-page Layout), the fallback where the Navigation API is missing.
+let pagesShown = 0;
+
+/** Whether this tab has an earlier entry to go back to. */
+const hasHistory = (): boolean => {
+	const nav = (window as any).navigation;
+	if (nav && typeof nav.canGoBack === 'boolean') return nav.canGoBack;
+	return window.history.length > 1 && (pagesShown > 1 || document.referrer.startsWith(window.location.origin));
+};
+
 /**
- * Back, like the browser's own button. A page opened straight from a link (a
- * new tab, a bookmark) has nothing in this tab to go back to, so it goes home.
+ * Back, exactly like the browser's own button. A page opened straight from a
+ * link (a new tab, a bookmark) has nothing in this tab to go back to, so the
+ * button isn't shown there.
  */
 const BackButton: FC = () => {
 	const router = useRouter();
-	const back = () => {
-		const fromHere = typeof document !== 'undefined' && document.referrer.startsWith(window.location.origin);
-		if (window.history.length > 1 && fromHere) router.back();
-		else router.push(HOME);
-	};
+	const [canGoBack, setCanGoBack] = useState(false);
+	useEffect(() => {
+		pagesShown += 1;
+		const update = () => setCanGoBack(hasHistory());
+		update();
+		window.addEventListener('popstate', update);
+		return () => window.removeEventListener('popstate', update);
+	}, []);
+	if (!canGoBack) return null;
+	const back = () => router.back();
 	return (
 		<IconButton
 			size='xs'
