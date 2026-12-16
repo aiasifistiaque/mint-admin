@@ -4,16 +4,17 @@ import { Box, Flex, Grid } from '@chakra-ui/react';
 import DocsShell from '../_components/DocsShell';
 import GuideNav from '../_components/GuideNav';
 import GuideHeader from '../_components/GuideHeader';
-import { List, Note, P, Section, useHashScroll } from '../_components/prose';
+import { A, List, Note, P, Section, useHashScroll } from '../_components/prose';
 
 /**
- * The Hades AI screen, explained. Linked from its panel (`/docs/hades-ai#<section>`), in a new tab — rename a
+ * The Hades AI screen, explained (choose the AI, then each AI's key and model). Linked from its panel (`/docs/hades-ai#<section>`), in a new tab — rename a
  * section id there too.
  */
 
 const SECTIONS = [
 	{ id: 'what', title: 'What it is' },
-	{ id: 'setup', title: 'Adding the key' },
+	{ id: 'choose', title: 'Choosing the AI' },
+	{ id: 'keys', title: 'Keys and models' },
 	{ id: 'cost', title: 'What it costs' },
 ];
 
@@ -27,7 +28,7 @@ const HadesAiDocs = () => {
 			<GuideHeader
 				href='/docs/hades-ai'
 				title='Hades AI'
-				description='The key and model behind the AI that comes with every Hades.'
+				description='Which AI answers for every Hades on Hades AI, and its key and model.'
 				open={{ href: '/hades-ai', label: 'Open Hades AI' }}
 				mb={2}
 			/>
@@ -46,36 +47,63 @@ const HadesAiDocs = () => {
 							A Hades customer picks who their agent thinks with: Hades AI, or their own key from Claude, ChatGPT or Gemini.
 							Hades AI is the choice a new agent starts with, and there is nothing for the customer to paste.
 						</P>
-						<P>Agents on Hades AI use the Anthropic key and model you set here. Customers never see either one.</P>
+						<P>Agents on Hades AI use the AI, key and model you set here. Customers never see any of them.</P>
 					</Section>
 
 					<Section
-						id='setup'
-						title='Adding the key'>
+						id='choose'
+						title='Choosing the AI'>
+						<P>
+							The cards at the top pick the AI: Anthropic, OpenAI, Google Gemini or RunPod (Mint’s own Qwen model). Picking one
+							asks first, then every agent on Hades AI answers with it from its next reply.
+						</P>
+						<List
+							items={[
+								<>
+									<b>Anthropic</b> is recommended. The prices on Token pricing start as Anthropic’s, so credits match the bill.
+								</>,
+								<>
+									<b>OpenAI</b> and <b>Gemini</b> work the same way. Add their model’s prices on Token pricing first, or replies on
+									them can’t be charged in credits.
+								</>,
+								<>
+									<b>RunPod</b> needs no key, but it can’t save leads by itself.
+								</>,
+							]}
+						/>
+						<Note>If the chosen AI has no key, Hades AI answers on the RunPod model until you add one.</Note>
+					</Section>
+
+					<Section
+						id='keys'
+						title='Keys and models'>
+						<P>Each AI keeps its own key and model, so you can get one ready before switching to it.</P>
 						<List
 							ordered
 							items={[
-								<>Make an API key in the Anthropic Console, on the account that should pay.</>,
-								<>Open Hades AI, paste the key and pick a model.</>,
-								<>Press Test. It sends one short question and tells you how long the answer took.</>,
-								<>Press Save. Every agent on Hades AI uses it from its next reply.</>,
+								<>Make an API key on the account that should pay: the Anthropic Console, platform.openai.com or Google AI Studio.</>,
+								<>Paste it in that AI’s panel and pick or type the model.</>,
+								<>Press Test. It sends one short question and tells you how long the answer took. Nothing is saved.</>,
+								<>Press Save. Keys are stored encrypted, and only their last four characters are ever shown again.</>,
 							]}
 						/>
-						<Note>
-							With no key saved, Hades AI answers on the RunPod model. That model can’t save leads by itself.
-						</Note>
+						<P>
+							A model with no price on Token pricing is marked in red: replies on it would cost you money that no credit pays
+							back.
+						</P>
 					</Section>
 
 					<Section
 						id='cost'
 						title='What it costs'>
 						<P>
-							Anthropic bills this key for every reply from every agent on Hades AI, including the test chats customers run.
-							Bigger models cost more for each reply.
+							The provider bills the saved key for every reply from every agent on Hades AI, including the test chats customers
+							run. Bigger models cost more for each reply. What customers pay for those replies in credits is set on{' '}
+							<A href='/docs/hades-pricing'>Token pricing</A>.
 						</P>
 						<P>
-							The only limit today is each agent’s own “replies a day” setting, which the customer can raise. Test chats don’t
-							count towards it. Watch the usage in the Anthropic Console, and set a spend limit there.
+							Until credits are switched on, the only limit is each agent’s own “replies a day” setting, which the customer can
+							raise. Watch the usage on the provider’s console, and set a spend limit there.
 						</P>
 					</Section>
 				</Box>

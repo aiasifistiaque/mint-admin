@@ -1,4 +1,4 @@
-import { Blocks, Building2, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { Blocks, Building2, Coins, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -93,12 +93,28 @@ export const GUIDES: Guide[] = [
 		href: '/docs/hades-ai',
 		title: 'Hades AI',
 		name: 'Hades AI',
-		description: 'The Anthropic key and model behind the AI that comes with every Hades, and what it costs.',
+		description: 'Which AI answers for every Hades on Hades AI — Anthropic, OpenAI, Gemini or RunPod — with its key and model.',
 		icon: Sparkles,
 		group: 'Everyday tools',
 		topics: [
-			{ id: 'setup', title: 'Adding the key' },
+			{ id: 'choose', title: 'Choosing the AI' },
+			{ id: 'keys', title: 'Keys and models' },
 			{ id: 'cost', title: 'What it costs' },
+		],
+	},
+	{
+		href: '/docs/hades-pricing',
+		title: 'Hades pricing',
+		name: 'Hades pricing',
+		description: 'Plans and the basic fee, credit packs, and how a reply on Hades AI turns into credits.',
+		icon: Coins,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'plans', title: 'Plans and the basic fee' },
+			{ id: 'packs', title: 'Credit packs' },
+			{ id: 'charge', title: 'The charge' },
+			{ id: 'models', title: 'Model prices' },
+			{ id: 'examples', title: 'What a reply costs' },
 		],
 	},
 	{

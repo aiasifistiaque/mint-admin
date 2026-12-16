@@ -1,19 +1,26 @@
 import mainApi from './mainApi';
 
 /**
- * The Hades AI screen (backend routes-admin/hadesAi.router): the Anthropic key and model that agents on "Hades AI"
- * answer with. The key is write-only: only its last four characters come back.
+ * The Hades AI screen (backend routes-admin/hadesAi.router): which AI agents on "Hades AI" answer with (Anthropic,
+ * OpenAI, Gemini or the RunPod model), and Thinkcrypt's key and model for each. Keys are write-only: only their last
+ * four characters come back.
  */
 
+export type HadesAiName = 'anthropic' | 'openai' | 'gemini' | 'runpod';
+export type HadesKeyedAi = Exclude<HadesAiName, 'runpod'>;
+
 export type HadesAiSettings = {
-	model: string;
-	models: { value: string; label: string }[];
-	hasKey: boolean;
-	apiKeyLast4: string;
+	/** The AI the super admin chose. */
+	provider: HadesAiName;
+	/** What answers now: the chosen AI, or the RunPod model while it has no key. */
+	answering: HadesAiName;
+	ais: Record<HadesKeyedAi, { model: string; hasKey: boolean; apiKeyLast4: string }>;
+	/** Models to pick from, by AI; the others are typed. */
+	models: Partial<Record<HadesKeyedAi, { value: string; label: string }[]>>;
 	updatedAt: string | null;
 };
 
-export type HadesAiInput = { model?: string; apiKey?: string; clearKey?: boolean };
+export type HadesAiInput = { provider?: HadesAiName; ai?: HadesKeyedAi; model?: string; apiKey?: string; clearKey?: boolean };
 
 export const hadesAiApi = mainApi.injectEndpoints({
 	endpoints: builder => ({
