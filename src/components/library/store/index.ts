@@ -29,6 +29,7 @@ export * from './services/bulkApi';
 export * from './services/notificationsApi';
 export * from './services/issuesApi';
 export * from './services/emailCheckApi';
+export * from './services/hadesAiApi';
 export * from './services/supportApi';
 export * from './services/tenantApi';
 export * from './services/templatesApi';

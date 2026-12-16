@@ -1,4 +1,4 @@
-import { Blocks, Building2, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck } from 'lucide-react';
+import { Blocks, Building2, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -87,6 +87,18 @@ export const GUIDES: Guide[] = [
 			{ id: 'match', title: 'Matching your fields' },
 			{ id: 'designer', title: 'The designer' },
 			{ id: 'download', title: 'Downloading' },
+		],
+	},
+	{
+		href: '/docs/hades-ai',
+		title: 'Hades AI',
+		name: 'Hades AI',
+		description: 'The Anthropic key and model behind the AI that comes with every Hades, and what it costs.',
+		icon: Sparkles,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'setup', title: 'Adding the key' },
+			{ id: 'cost', title: 'What it costs' },
 		],
 	},
 	{
