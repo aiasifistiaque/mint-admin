@@ -15,6 +15,7 @@ const SECTIONS = [
 	{ id: 'what', title: 'What it is' },
 	{ id: 'choose', title: 'Choosing the AI' },
 	{ id: 'keys', title: 'Keys and models' },
+	{ id: 'limit', title: 'Replies a day' },
 	{ id: 'cost', title: 'What it costs' },
 ];
 
@@ -94,6 +95,17 @@ const HadesAiDocs = () => {
 					</Section>
 
 					<Section
+						id='limit'
+						title='Replies a day'>
+						<P>
+							Replies a day is the most one agent answers in a day on Hades AI, 500 until you change it. Each customer can set
+							their own “answers a day” lower on their Chatbot page, but never above this. Once an agent reaches it, visitors
+							get the fallback message until the next day, and nothing is asked of the AI. The test chat on the Chatbot page
+							isn’t counted.
+						</P>
+					</Section>
+
+					<Section
 						id='cost'
 						title='What it costs'>
 						<P>
@@ -102,8 +114,8 @@ const HadesAiDocs = () => {
 							<A href='/docs/hades-pricing'>Token pricing</A>.
 						</P>
 						<P>
-							Until credits are switched on, the only limit is each agent’s own “replies a day” setting, which the customer can
-							raise. Watch the usage on the provider’s console, and set a spend limit there.
+							Until credits are switched on, the only limit is Replies a day above, for each agent. Watch the usage on the
+							provider’s console, and set a spend limit there.
 						</P>
 					</Section>
 				</Box>

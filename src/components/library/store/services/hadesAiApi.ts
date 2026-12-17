@@ -15,12 +15,14 @@ export type HadesAiSettings = {
 	/** What answers now: the chosen AI, or the RunPod model while it has no key. */
 	answering: HadesAiName;
 	ais: Record<HadesKeyedAi, { model: string; hasKey: boolean; apiKeyLast4: string }>;
+	/** The most replies one agent on Hades AI gives a day (absent until the backend with it is deployed). */
+	dailyCap?: number;
 	/** Models to pick from, by AI; the others are typed. */
 	models: Partial<Record<HadesKeyedAi, { value: string; label: string }[]>>;
 	updatedAt: string | null;
 };
 
-export type HadesAiInput = { provider?: HadesAiName; ai?: HadesKeyedAi; model?: string; apiKey?: string; clearKey?: boolean };
+export type HadesAiInput = { provider?: HadesAiName; ai?: HadesKeyedAi; model?: string; apiKey?: string; clearKey?: boolean; dailyCap?: number };
 
 export const hadesAiApi = mainApi.injectEndpoints({
 	endpoints: builder => ({

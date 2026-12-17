@@ -282,6 +282,70 @@ const KeyPanel: FC<{ ai: (typeof AIS)[number]; data: HadesAiSettings; priced?: s
 	);
 };
 
+/** The most replies one agent gives a day on Hades AI. An owner's own "replies a day" can only go lower. */
+const CapPanel: FC<{ data: HadesAiSettings }> = ({ data }) => {
+	const [save, saving] = useSaveHadesAiMutation();
+	const saved = data.dailyCap ?? 500;
+	const [cap, setCap] = useState(String(saved));
+	useEffect(() => setCap(String(saved)), [saved]);
+	const n = Math.floor(Number(cap));
+	const valid = Number.isFinite(n) && n >= 1 && n <= 1000000;
+
+	const onSave = async (e: FormEvent) => {
+		e.preventDefault();
+		try {
+			await save({ dailyCap: n }).unwrap();
+			toaster.create({ type: 'success', title: 'Saved.' });
+		} catch (err) {
+			toaster.create({ type: 'error', title: said(err, 'That didn’t save. Try again.') });
+		}
+	};
+
+	return (
+		<Panel
+			title='Replies a day'
+			subtitle='The most one agent answers in a day on Hades AI.'
+			actions={
+				<DocLink
+					guide={GUIDE}
+					section='limit'
+				/>
+			}>
+			<Box
+				as='form'
+				onSubmit={onSave}>
+				<Flex
+					direction='column'
+					gap={4}>
+					<Field.Root invalid={!valid}>
+						<Field.Label>Most replies, per agent, per day</Field.Label>
+						<Input
+							type='number'
+							min={1}
+							max={1000000}
+							value={cap}
+							onChange={e => setCap(e.target.value)}
+						/>
+						{valid ? (
+							<Field.HelperText>Customers can set theirs lower on their Chatbot page, never higher. After it, visitors get the fallback message.</Field.HelperText>
+						) : (
+							<Field.ErrorText>A whole number from 1 to 1,000,000.</Field.ErrorText>
+						)}
+					</Field.Root>
+					<Flex justify='flex-end'>
+						<Button
+							type='submit'
+							loading={saving.isLoading}
+							disabled={!valid || n === saved}>
+							Save
+						</Button>
+					</Flex>
+				</Flex>
+			</Box>
+		</Panel>
+	);
+};
+
 const HadesAiPage = () => {
 	const { data, isLoading, error } = useGetHadesAiQuery();
 	const { data: pricing } = useGetHadesPricingQuery();
@@ -338,6 +402,8 @@ const HadesAiPage = () => {
 								onPick={setPicking}
 							/>
 						</Panel>
+
+						<CapPanel data={data} />
 
 						{AIS.filter(ai => ai.id !== 'runpod').map(ai => (
 							<KeyPanel
