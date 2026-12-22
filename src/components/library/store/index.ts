@@ -31,6 +31,7 @@ export * from './services/issuesApi';
 export * from './services/emailCheckApi';
 export * from './services/hadesAiApi';
 export * from './services/hadesPricingApi';
+export * from './services/docExtractionApi';
 export * from './services/supportApi';
 export * from './services/tenantApi';
 export * from './services/templatesApi';

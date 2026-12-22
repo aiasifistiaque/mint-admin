@@ -1,4 +1,4 @@
-import { Blocks, Building2, Coins, Component, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { Blocks, Building2, Coins, Component, FileSearch, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -143,6 +143,20 @@ export const GUIDES: Guide[] = [
 			{ id: 'upload', title: 'Uploading' },
 			{ id: 'trash', title: 'Trash' },
 			{ id: 'shortcuts', title: 'Keyboard shortcuts' },
+		],
+	},
+	{
+		href: '/docs/doc-extraction',
+		title: 'Document extraction',
+		name: 'Document extraction',
+		description: 'Read the text and tables in PDF, Word, Excel, text and image files, with OCR for scans in English and Bangla.',
+		icon: FileSearch,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'upload', title: 'Uploading files' },
+			{ id: 'ocr', title: 'Scans and OCR' },
+			{ id: 'result', title: 'Reading the result' },
+			{ id: 'rerun', title: 'Reading a file again' },
 		],
 	},
 	{
