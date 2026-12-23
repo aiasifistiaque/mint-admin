@@ -170,6 +170,7 @@ export const GUIDES: Guide[] = [
 			{ id: 'start', title: 'Reading a website' },
 			{ id: 'choose', title: 'Choosing what to use' },
 			{ id: 'generate', title: 'Generating the knowledge base' },
+			{ id: 'chat', title: 'Trying it in the chat' },
 			{ id: 'limits', title: 'What it can’t read' },
 		],
 	},

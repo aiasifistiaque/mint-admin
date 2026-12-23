@@ -108,6 +108,17 @@ export type WebKnowledgePlan = {
 	models: { value: string; label: string; usd: { low: number; high: number } }[];
 };
 export type WebKnowledgeEntry = DocKnowledgeEntry & { page: string; url: string; pageTitle: string };
+export type WebChatReady = { hasKey: boolean; entries: number; model: string; models: { value: string; label: string }[]; ideas: string[] };
+export type WebChatReply = {
+	/** `not_found`: the knowledge base doesn't say. `chat`: a greeting, with nothing to look up. */
+	kind: 'answer' | 'not_found' | 'chat';
+	text: string;
+	sources: { _id: string; kind: DocKnowledgeKind; title: string; content: string; page: string; url: string; pageTitle: string }[];
+	/** Numbers, emails and links in the answer that the entries don't have. */
+	check: string[];
+	usd: number;
+	looked: { entries: number; of: number };
+};
 
 export type WebOutcome = 'ok' | 'redirect' | 'broken' | 'refused' | 'unreachable' | 'blocked' | 'skipped' | 'other' | 'unreadable';
 export type WebPageRow = {
@@ -219,6 +230,13 @@ export const webExtractionApi = mainApi.injectEndpoints({
 			query: ({ id, entry }) => ({ url: `${TAG}/${id}/knowledge/${entry}`, method: 'DELETE' }),
 			invalidatesTags: () => routeTags(TAG),
 		}),
+		webChatReady: builder.query<WebChatReady, { id: string; version?: string }>({
+			query: ({ id }) => `${TAG}/${id}/chat`,
+			providesTags: () => routeTags(TAG),
+		}),
+		webChat: builder.mutation<WebChatReply, { id: string; model: string; messages: { role: 'user' | 'assistant'; text: string }[] }>({
+			query: ({ id, ...body }) => ({ url: `${TAG}/${id}/chat`, method: 'POST', body }),
+		}),
 		webExtractionStart: builder.mutation<WebRun, { url: string } & WebOptions>({
 			query: body => ({ url: TAG, method: 'POST', body }),
 			invalidatesTags: () => routeTags(TAG),
@@ -266,6 +284,8 @@ export const {
 	useWebKnowledgeStopMutation,
 	useWebKnowledgeCheckedMutation,
 	useWebKnowledgeDeleteMutation,
+	useWebChatReadyQuery,
+	useWebChatMutation,
 	useWebExtractionStartMutation,
 	useWebExtractionStopMutation,
 	useWebExtractionRerunMutation,

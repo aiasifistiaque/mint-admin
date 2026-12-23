@@ -167,6 +167,28 @@ const WebExtractionDocs = () => {
 					</Section>
 
 					<Section
+						id='chat'
+						title='Trying it in the chat'>
+						<P>
+							Open Chat and ask what a visitor would ask. It answers only from this website’s knowledge base. When the answer isn’t there, it
+							says so, so you can see what’s missing.
+						</P>
+						<List
+							items={[
+								<>Under an answer, press From … entries to read what it used and open the page each one came from.</>,
+								<>A number, email or link that isn’t in the knowledge base is marked. Check it before you trust the answer.</>,
+								<>If an answer is wrong, fix its source: delete the entry, or change your ticks and update the knowledge base.</>,
+								<>Choose another model to compare answers. Press New chat to start over.</>,
+							]}
+						/>
+						<P>
+							The whole knowledge base is sent with each question. If it’s very large, it’s searched first and only the entries that match are
+							sent. What the chat has cost so far is shown below it.
+						</P>
+						<Note>The chat is for trying things out. It isn’t saved, visitors can’t see it, and leaving the page clears it.</Note>
+					</Section>
+
+					<Section
 						id='audit'
 						title='SEO audit'>
 						<P>Problems are listed with the most serious first. Press one to see its pages.</P>

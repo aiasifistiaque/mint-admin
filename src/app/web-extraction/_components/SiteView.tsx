@@ -16,6 +16,7 @@ import {
 } from '@/components/library';
 import { ConsoleTabs, dateTime, DetailSkeleton, EmptyState, ErrorState, Panel, StatusDot } from '@/components/library/cl';
 import { toaster } from '@/components/ui/toaster';
+import ChatTab from './ChatTab';
 import Contents from './Contents';
 import KnowledgeTab from './KnowledgeTab';
 import PagesTable from './PagesTable';
@@ -362,7 +363,7 @@ const Reading: FC<{ run: WebRun }> = ({ run }) => {
 
 type Props = { id: string; tab: string; show: string; issue: string; open: string; of: string; go: (c: Record<string, string>) => void; onBack: () => void };
 
-/** One website: how it's going while it is read, then its contents, knowledge base, audit and details. */
+/** One website: how it's going while it is read, then its contents, knowledge base, a chat to try it, audit and details. */
 const SiteView: FC<Props> = ({ id, tab, show, issue, open, of, go, onBack }) => {
 	const [removed, setRemoved] = useState(false);
 	const [busy, setBusy] = useState(true);
@@ -406,7 +407,7 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, open, of, go, onBack }) => 
 	const s = run.stats;
 	const reading = isBusy(run);
 	// Audit and Pages were tabs of their own before: their links still open the audit.
-	const shownTab = ['audit', 'pages'].includes(tab) ? 'seo' : ['contents', 'knowledge', 'seo', 'details', 'download'].includes(tab) ? tab : 'contents';
+	const shownTab = ['audit', 'pages'].includes(tab) ? 'seo' : ['contents', 'knowledge', 'chat', 'seo', 'details', 'download'].includes(tab) ? tab : 'contents';
 	const c = run.knowledge?.counts;
 	const entries = c ? c.article + c.qa + c.fact : 0;
 	return (
@@ -531,6 +532,7 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, open, of, go, onBack }) => 
 								</>
 							),
 						},
+						{ value: 'chat', label: 'Chat' },
 						{ value: 'seo', label: 'SEO audit' },
 						{ value: 'details', label: 'Site details' },
 						{ value: 'download', label: 'Download' },
@@ -550,6 +552,14 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, open, of, go, onBack }) => 
 						<KnowledgeTab
 							run={run}
 							of={of}
+							go={go}
+						/>
+					</Tabs.Content>
+					<Tabs.Content
+						value='chat'
+						p={0}>
+						<ChatTab
+							run={run}
 							go={go}
 						/>
 					</Tabs.Content>
