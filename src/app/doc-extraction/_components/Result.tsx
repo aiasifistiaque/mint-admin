@@ -9,7 +9,7 @@ import { DocLink, num, plural, whereOf } from './shared';
 
 /**
  * One finished run's result in tabs. A file can hold 100,000 rows, so every tab draws a first part and offers more;
- * copies and downloads always take the whole thing.
+ * copies and downloads always take the whole thing. Web extraction shows its pages with the same pieces.
  */
 
 const BLOCKS = 200;
@@ -21,7 +21,7 @@ const csvCell = (s: string) => (/[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"
 const toCsv = (t: DocTable) => `\ufeff${[t.header, ...t.rows].map(r => r.map(c => csvCell(String(c ?? ''))).join(',')).join('\n')}\n`;
 const save = (text: string, name: string, type: string) => saveFile({ blob: new Blob([text], { type }), name });
 
-const More: FC<{ shown: number; total: number; what: string; onMore: () => void }> = ({ shown, total, what, onMore }) =>
+export const More: FC<{ shown: number; total: number; what: string; onMore: () => void }> = ({ shown, total, what, onMore }) =>
 	shown >= total ? null : (
 		<Flex
 			align='center'
@@ -97,7 +97,7 @@ const TableView: FC<{ table: DocTable }> = ({ table }) => {
 
 const HEADING = { 1: '20px', 2: '17px', 3: '15px', 4: '14px' };
 
-const BlockView: FC<{ block: DocBlock }> = ({ block }) => {
+export const BlockView: FC<{ block: DocBlock }> = ({ block }) => {
 	switch (block.type) {
 		case 'heading':
 			return (
@@ -237,7 +237,7 @@ const Preview: FC<{ result: DocResult }> = ({ result }) => {
 };
 
 /** Raw text in a scrolling box, cut on screen past TEXT characters. */
-const Code: FC<{ text: string }> = ({ text }) => (
+export const Code: FC<{ text: string }> = ({ text }) => (
 	<Box>
 		{text.length > TEXT && (
 			<Text
@@ -265,7 +265,7 @@ const Code: FC<{ text: string }> = ({ text }) => (
 	</Box>
 );
 
-const CopyDownload: FC<{ text: string; name: string; type: string }> = ({ text, name, type }) => {
+export const CopyDownload: FC<{ text: string; name: string; type: string }> = ({ text, name, type }) => {
 	const { copy, copied } = useClipboard({ value: text });
 	return (
 		<>

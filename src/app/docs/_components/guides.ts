@@ -1,4 +1,4 @@
-import { Blocks, Building2, Coins, Component, FileSearch, FileText, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { Blocks, Building2, Coins, Component, FileSearch, FileText, Globe, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -157,6 +157,20 @@ export const GUIDES: Guide[] = [
 			{ id: 'ocr', title: 'Scans and OCR' },
 			{ id: 'result', title: 'Reading the result' },
 			{ id: 'rerun', title: 'Reading a file again' },
+		],
+	},
+	{
+		href: '/docs/web-extraction',
+		title: 'Web extraction',
+		name: 'Web extraction',
+		description: 'Read a whole website from its address, see what’s wrong with its pages, and keep everything written on it.',
+		icon: Globe,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'start', title: 'Reading a website' },
+			{ id: 'audit', title: 'The audit' },
+			{ id: 'pages', title: 'Pages and files' },
+			{ id: 'limits', title: 'What it can’t read' },
 		],
 	},
 	{
