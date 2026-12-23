@@ -42,6 +42,8 @@ export const LANG_ITEMS = [
 
 export const isBusy = (run?: DocRun) => run?.status === 'queued' || run?.status === 'running';
 
+export const isBuilding = (run?: DocRun) => run?.knowledge?.status === 'queued' || run?.knowledge?.status === 'running';
+
 export const took = (ms?: number) => (ms === undefined ? '—' : ms < 1000 ? `${ms} ms` : ms < 60_000 ? `${(ms / 1000).toFixed(1)} s` : `${Math.floor(ms / 60_000)} min ${Math.round((ms % 60_000) / 1000)} s`);
 export const num = (n?: number) => (n ?? 0).toLocaleString('en-US');
 export const plural = (n: number, one: string, many = `${one}s`) => `${num(n)} ${n === 1 ? one : many}`;

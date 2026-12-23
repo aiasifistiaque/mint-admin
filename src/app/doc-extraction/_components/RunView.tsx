@@ -17,8 +17,9 @@ import {
 import { bytes, dateTime, DetailSkeleton, Dropdown, ErrorState, Panel } from '@/components/library/cl';
 import { toaster } from '@/components/ui/toaster';
 import { Labelled } from '../../hades-ai/_components/shared';
+import Knowledge from './Knowledge';
 import Result from './Result';
-import { DocLink, isBusy, LANG_ITEMS, num, OCR_ITEMS, plural, RunStatus, said, took, typeName } from './shared';
+import { DocLink, isBuilding, isBusy, LANG_ITEMS, num, OCR_ITEMS, plural, RunStatus, said, took, typeName } from './shared';
 
 const STAT_NAMES: Record<string, string> = { chars: 'Characters', words: 'Words', blocks: 'Blocks', tables: 'Tables', rows: 'Table rows', ocrPages: 'OCR pages' };
 
@@ -151,7 +152,7 @@ const RunView: FC<{ id: string; onBack: () => void }> = ({ id, onBack }) => {
 	const [download, { isLoading: downloading }] = useDocExtractionFileMutation();
 	const [ask, setAsk] = useState<'rerun' | 'delete' | null>(null);
 
-	const nowBusy = run ? isBusy(run) : !error;
+	const nowBusy = run ? isBusy(run) || isBuilding(run) : !error;
 	if (nowBusy !== busy) setBusy(nowBusy);
 
 	const back = (
@@ -210,7 +211,7 @@ const RunView: FC<{ id: string; onBack: () => void }> = ({ id, onBack }) => {
 						<Button
 							size='xs'
 							variant='outline'
-							disabled={isBusy(run)}
+							disabled={isBusy(run) || isBuilding(run)}
 							onClick={() => setAsk('rerun')}>
 							<RefreshCw size={13} />
 							Read again
@@ -295,6 +296,7 @@ const RunView: FC<{ id: string; onBack: () => void }> = ({ id, onBack }) => {
 				)}
 			</Panel>
 			{run.diff && <Changes diff={run.diff} />}
+			{run.status === 'done' && <Knowledge run={run} />}
 			{run.status === 'done' && <Finished run={run} />}
 
 			{ask === 'rerun' && (
@@ -306,7 +308,7 @@ const RunView: FC<{ id: string; onBack: () => void }> = ({ id, onBack }) => {
 			<PromptDialog
 				open={ask === 'delete'}
 				title='Delete this file?'
-				description='The file and everything read from it are deleted. This can’t be undone.'
+				description='The file, everything read from it and its knowledge are deleted. This can’t be undone.'
 				subject={run.name}
 				loading={removing}
 				onClose={() => setAsk(null)}

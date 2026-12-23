@@ -40,6 +40,41 @@ export type DocResult = {
 export type DocOcr = 'auto' | 'always' | 'off';
 export type DocOptions = { ocr?: DocOcr; langs?: string };
 
+export type DocKnowledgeKind = 'article' | 'qa' | 'fact';
+/** How the AI-written knowledge of a run is going, and what was saved. */
+export type DocKnowledge = {
+	status: 'queued' | 'running' | 'done' | 'failed';
+	model: string;
+	modelName: string;
+	progress: { done: number; of: number };
+	/** There are entries to show, maybe from the build before this one. */
+	saved: boolean;
+	counts: { article: number; qa: number; fact: number; check: number } | null;
+	usd: number;
+	notes: string[];
+	error: string;
+	finishedAt?: string;
+	/** The file was read again after this was built. */
+	stale: boolean;
+};
+export type DocKnowledgeEntry = {
+	_id: string;
+	kind: DocKnowledgeKind;
+	title: string;
+	content: string;
+	sources: ({ chunk: string; heading: string[] } & DocChunk['source'])[];
+	/** Numbers, emails and links that aren't in the file's text. */
+	check: string[];
+};
+export type DocKnowledgePlan = {
+	hasKey: boolean;
+	model: string;
+	models: { value: string; label: string; usd: { low: number; high: number } }[];
+	parts: number;
+	chars: number;
+	cut: boolean;
+};
+
 export type DocRun = {
 	_id: string;
 	name: string;
@@ -56,6 +91,7 @@ export type DocRun = {
 	finishedAt?: string;
 	ms?: number;
 	hasPrevious: boolean;
+	knowledge?: DocKnowledge | null;
 	/** Read by an older engine than today's. */
 	stale: boolean;
 	diff?: DocDiff | null;
@@ -117,6 +153,27 @@ export const docExtractionApi = mainApi.injectEndpoints({
 			query: id => ({ url: `${TAG}/${id}`, method: 'DELETE' }),
 			invalidatesTags: () => routeTags(TAG),
 		}),
+		docKnowledgePlan: builder.query<DocKnowledgePlan, string>({ query: id => `${TAG}/${id}/knowledge/plan` }),
+		/** `version` (when the build finished) is only there so a new build's entries are fetched afresh. */
+		docKnowledgeEntries: builder.query<
+			{ entries: DocKnowledgeEntry[]; total: number },
+			{ id: string; version?: string; page: number; limit: number; kind?: DocKnowledgeKind; check?: '1'; q?: string }
+		>({
+			query: ({ id, version: _version, ...params }) => ({ url: `${TAG}/${id}/knowledge`, params }),
+			providesTags: () => routeTags(TAG),
+		}),
+		docKnowledgeBuild: builder.mutation<DocRun, { id: string; model: string }>({
+			query: ({ id, model }) => ({ url: `${TAG}/${id}/knowledge`, method: 'POST', body: { model } }),
+			invalidatesTags: () => routeTags(TAG),
+		}),
+		docKnowledgeChecked: builder.mutation<unknown, { id: string; entry: string }>({
+			query: ({ id, entry }) => ({ url: `${TAG}/${id}/knowledge/${entry}`, method: 'PATCH', body: { checked: true } }),
+			invalidatesTags: () => routeTags(TAG),
+		}),
+		docKnowledgeDelete: builder.mutation<unknown, { id: string; entry: string }>({
+			query: ({ id, entry }) => ({ url: `${TAG}/${id}/knowledge/${entry}`, method: 'DELETE' }),
+			invalidatesTags: () => routeTags(TAG),
+		}),
 		/** The uploaded file again, saved as it arrives (a Blob can't go in the store). */
 		docExtractionFile: builder.mutation<{ name: string }, { id: string; name: string }>({
 			query: ({ id, name }) => ({
@@ -140,4 +197,9 @@ export const {
 	useDocExtractionRerunMutation,
 	useDocExtractionDeleteMutation,
 	useDocExtractionFileMutation,
+	useDocKnowledgePlanQuery,
+	useDocKnowledgeEntriesQuery,
+	useDocKnowledgeBuildMutation,
+	useDocKnowledgeCheckedMutation,
+	useDocKnowledgeDeleteMutation,
 } = docExtractionApi;

@@ -18,6 +18,7 @@ const SECTIONS = [
 	{ id: 'files', title: 'Files read' },
 	{ id: 'result', title: 'Reading the result' },
 	{ id: 'chunks', title: 'Chunks' },
+	{ id: 'knowledge', title: 'The knowledge base' },
 	{ id: 'warnings', title: 'Warnings' },
 	{ id: 'rerun', title: 'Reading a file again' },
 ];
@@ -127,6 +128,36 @@ const DocExtractionDocs = () => {
 					</Section>
 
 					<Section
+						id='knowledge'
+						title='The knowledge base'>
+						<P>
+							When a file has been read, press Build knowledge base. Claude reads the text and writes entries a chatbot can answer
+							from. Pick a model and you’ll see the estimated cost before anything is sent. It uses the Anthropic key under Hades →
+							Config.
+						</P>
+						<Terms
+							head={['Entry', 'What it is']}
+							rows={[
+								['Article', 'One topic explained in plain sentences.'],
+								['Question', 'Something a customer would ask, with its answer.'],
+								['Fact', 'One thing to look up, such as a price, phone number or opening hours.'],
+							]}
+						/>
+						<P>
+							Every number, email and link is looked up in the file’s text. Anything that isn’t there is marked. Choose To check to
+							see only those, then press It’s correct or delete the entry. Names and wording aren’t checked, so read those yourself.
+						</P>
+						<P>
+							The knowledge is saved with the file on this page. It isn’t added to any chatbot yet. Build again replaces it, and
+							reading the file again doesn’t change it until you build again.
+						</P>
+						<Note tone='warn'>
+							If a scan was hard to read, its mistakes can end up in the knowledge, and the number check won’t catch them. Compare it
+							with the original.
+						</Note>
+					</Section>
+
+					<Section
 						id='warnings'
 						title='Warnings'>
 						<P>A warning doesn’t mean reading failed. It tells you what to check. Common ones:</P>
@@ -149,7 +180,7 @@ const DocExtractionDocs = () => {
 							Open a file and press Read again to try another OCR choice or language, or to use a newer version of the engine. The
 							new result replaces the old one, and the page shows how the counts and warnings changed.
 						</P>
-						<Note tone='warn'>Deleting a file also deletes everything read from it. It can’t be undone.</Note>
+						<Note tone='warn'>Deleting a file also deletes everything read from it and its knowledge. It can’t be undone.</Note>
 					</Section>
 				</Box>
 			</Grid>
