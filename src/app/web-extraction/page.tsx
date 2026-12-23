@@ -13,9 +13,10 @@ import StartForm from './_components/StartForm';
 import { DocLink } from './_components/shared';
 
 /**
- * Hades → Web extraction (super admin): give a website's address and get its audit and everything written on it
- * (backend docs/web-extraction WX-04). `?run=<id>` opens one website and `&page=<id>` one of its pages, so both can be
- * linked to; `&tab`, `&show` and `&issue` keep the list as it was when coming back from a page.
+ * Hades → Web extraction (super admin): give a website's address, choose from what's written on its pages, and
+ * have Claude write a knowledge base from it; its SEO audit is a tab (backend docs/web-extraction). `?run=<id>` opens one website and `&page=<id>` one of its pages, so both can be
+ * linked to; `&open` is the page open under Contents, `&of` the one whose entries are listed, and `&tab`, `&show` and `&issue` keep
+ * the audit's list as it was when coming back from a page.
  */
 
 const WebExtraction = () => {
@@ -26,7 +27,8 @@ const WebExtraction = () => {
 	const go = (changes: Record<string, string>) => {
 		const next = new URLSearchParams(params.toString());
 		Object.entries(changes).forEach(([k, v]) => (v ? next.set(k, v) : next.delete(k)));
-		router.push(`/web-extraction?${next}`);
+		// Only a page of its own starts at the top; ticking, opening and filtering stay where they are.
+		router.push(`/web-extraction?${next}`, { scroll: !!changes.page });
 	};
 	const open = (id: string) => router.push(`/web-extraction?run=${id}`);
 
@@ -48,9 +50,11 @@ const WebExtraction = () => {
 				<SiteView
 					key={run}
 					id={run}
-					tab={params.get('tab') || 'audit'}
+					tab={params.get('tab') || ''}
 					show={params.get('show') || ''}
 					issue={params.get('issue') || ''}
+					open={params.get('open') || ''}
+					of={params.get('of') || ''}
 					go={go}
 					onBack={() => router.push('/web-extraction')}
 				/>
@@ -60,7 +64,7 @@ const WebExtraction = () => {
 						<PageTitle
 							icon={<Globe size={20} />}
 							title='Web extraction'>
-							Enter a website’s address to check all its pages and keep everything written on them.{' '}
+							Enter a website’s address, select what matters on its pages, and have AI write a knowledge base from it.{' '}
 							<DocLink
 								section='what'
 								label='Read the guide'

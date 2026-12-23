@@ -16,8 +16,10 @@ import {
 } from '@/components/library';
 import { ConsoleTabs, dateTime, DetailSkeleton, EmptyState, ErrorState, Panel, StatusDot } from '@/components/library/cl';
 import { toaster } from '@/components/ui/toaster';
+import Contents from './Contents';
+import KnowledgeTab from './KnowledgeTab';
 import PagesTable from './PagesTable';
-import { DocLink, Fact, isBusy, issueName, ISSUES, LEVELS, num, OptionFields, Options, plural, RunStatus, said, took } from './shared';
+import { DocLink, Fact, isBusy, isWriting, issueName, ISSUES, LEVELS, num, OptionFields, Options, plural, RunStatus, said, took } from './shared';
 
 const failed = (title: string, e: unknown) => toaster.create({ type: 'error', title, description: said(e, 'Something went wrong. Try again.') });
 
@@ -30,7 +32,7 @@ const RerunDialog: FC<{ run: WebRun; onClose: () => void }> = ({ run, onClose })
 			tone='default'
 			icon={<RefreshCw size={17} />}
 			title='Read this website again'
-			description='The new reading replaces this one. If the website can’t be opened, this one stays.'
+			description='The new reading replaces this one. What you selected and the knowledge base stay, and you’ll see which pages changed. If the website can’t be opened, this reading stays.'
 			confirmLabel='Read again'
 			loading={isLoading}
 			aside={<DocLink section='again' />}
@@ -151,7 +153,10 @@ const Audit: FC<{ run: WebRun; go: (c: Record<string, string>) => void }> = ({ r
 									py={3}
 									cursor='pointer'
 									_hover={{ bg: 'bg.subtle' }}
-									onClick={() => go({ tab: 'pages', show: '', issue: i.code })}>
+									onClick={() => {
+										go({ show: '', issue: i.code });
+										document.getElementById('all-pages')?.scrollIntoView({ behavior: 'smooth' });
+									}}>
 									<Box
 										w='76px'
 										flexShrink={0}
@@ -355,10 +360,10 @@ const Reading: FC<{ run: WebRun }> = ({ run }) => {
 	);
 };
 
-type Props = { id: string; tab: string; show: string; issue: string; go: (c: Record<string, string>) => void; onBack: () => void };
+type Props = { id: string; tab: string; show: string; issue: string; open: string; of: string; go: (c: Record<string, string>) => void; onBack: () => void };
 
-/** One website: how it's going while it is read, then its audit, pages and details. */
-const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
+/** One website: how it's going while it is read, then its contents, knowledge base, audit and details. */
+const SiteView: FC<Props> = ({ id, tab, show, issue, open, of, go, onBack }) => {
 	const [removed, setRemoved] = useState(false);
 	const [busy, setBusy] = useState(true);
 	const { currentData: run, error, refetch } = useWebExtractionRunQuery(id, { pollingInterval: busy ? 2000 : 0, refetchOnMountOrArgChange: true, skip: removed });
@@ -366,7 +371,7 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
 	const [remove, { isLoading: removing }] = useWebExtractionDeleteMutation();
 	const [ask, setAsk] = useState<'rerun' | 'delete' | null>(null);
 
-	const nowBusy = run ? isBusy(run) : !error;
+	const nowBusy = run ? isBusy(run) || isWriting(run) : !error;
 	if (nowBusy !== busy) setBusy(nowBusy);
 
 	const back = (
@@ -400,6 +405,10 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
 
 	const s = run.stats;
 	const reading = isBusy(run);
+	// Audit and Pages were tabs of their own before: their links still open the audit.
+	const shownTab = ['audit', 'pages'].includes(tab) ? 'seo' : ['contents', 'knowledge', 'seo', 'details', 'download'].includes(tab) ? tab : 'contents';
+	const c = run.knowledge?.counts;
+	const entries = c ? c.article + c.qa + c.fact : 0;
 	return (
 		<>
 			{back}
@@ -438,6 +447,8 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
 							<Button
 								size='xs'
 								variant='outline'
+								disabled={isWriting(run)}
+								title={isWriting(run) ? 'Its knowledge base is being written' : undefined}
 								onClick={() => setAsk('rerun')}>
 								<RefreshCw size={13} />
 								Read again
@@ -501,44 +512,66 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
 
 			{run.status === 'done' && s && (
 				<ConsoleTabs
-					value={['audit', 'pages', 'details', 'download'].includes(tab) ? tab : 'audit'}
-					onChange={v => go({ tab: v, show: '', issue: '' })}
+					value={shownTab}
+					onChange={v => go({ tab: v, show: '', issue: '', open: '', of: '' })}
 					tabs={[
-						{ value: 'audit', label: 'Audit' },
+						{ value: 'contents', label: 'Contents' },
 						{
-							value: 'pages',
+							value: 'knowledge',
 							label: (
 								<>
-									Pages
-									<Badge
-										size='xs'
-										variant='subtle'>
-										{num(s.pages)}
-									</Badge>
+									Knowledge base
+									{entries > 0 && (
+										<Badge
+											size='xs'
+											variant='subtle'>
+											{num(entries)}
+										</Badge>
+									)}
 								</>
 							),
 						},
+						{ value: 'seo', label: 'SEO audit' },
 						{ value: 'details', label: 'Site details' },
 						{ value: 'download', label: 'Download' },
 					]}>
 					<Tabs.Content
-						value='audit'
+						value='contents'
+						p={0}>
+						<Contents
+							run={run}
+							open={open}
+							go={go}
+						/>
+					</Tabs.Content>
+					<Tabs.Content
+						value='knowledge'
+						p={0}>
+						<KnowledgeTab
+							run={run}
+							of={of}
+							go={go}
+						/>
+					</Tabs.Content>
+					<Tabs.Content
+						value='seo'
 						p={0}>
 						<Audit
 							run={run}
 							go={go}
 						/>
-					</Tabs.Content>
-					<Tabs.Content
-						value='pages'
-						p={0}>
-						<PagesTable
-							key={run.finishedAt}
-							run={run}
-							show={show}
-							issue={issue}
-							go={go}
-						/>
+						<Box
+							id='all-pages'
+							mt={4}
+							scrollMarginTop='80px'>
+							<PagesTable
+								key={run.finishedAt}
+								run={run}
+								show={show}
+								issue={issue}
+								go={go}
+							/>
+						</Box>
 					</Tabs.Content>
 					<Tabs.Content
 						value='details'
@@ -562,7 +595,7 @@ const SiteView: FC<Props> = ({ id, tab, show, issue, go, onBack }) => {
 			<PromptDialog
 				open={ask === 'delete'}
 				title='Delete this website?'
-				description='Its audit and everything read from it are deleted here. The website itself isn’t touched. This can’t be undone.'
+				description='Everything read from it, its knowledge base and its audit are deleted here. The website itself isn’t touched. This can’t be undone.'
 				subject={run.name}
 				loading={removing}
 				onClose={() => setAsk(null)}

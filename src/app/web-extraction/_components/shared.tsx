@@ -25,6 +25,7 @@ export const ISSUES: Record<string, { label: string; help: string }> = {
 	broken_links: { label: 'Links to a broken page', help: 'A link on the page leads to an error. Open the page here to see which.' },
 	missing_title: { label: 'No title', help: 'Search results show the title. Give the page one.' },
 	needs_js: { label: 'Text drawn by JavaScript', help: 'The page arrives without its text, so it couldn’t be read here. Search engines can miss it too.' },
+	partial_js: { label: 'Some text loaded by JavaScript', help: 'Part of the page arrives after it opens, so it wasn’t read here. Search engines can miss it too.' },
 	refused: { label: 'Refused', help: 'The website wouldn’t let the reader open it. It may need a login.' },
 	duplicate_title: { label: 'Same title as another page', help: 'Give each page its own title, so people can tell them apart in search results.' },
 	missing_description: { label: 'No description', help: 'Add a meta description. Search results often show it under the title.' },
@@ -68,6 +69,7 @@ export const Outcome: FC<{ outcome: WebOutcome; reason?: string; status?: number
 	/>
 );
 
+export const isWriting = (run?: WebRun) => run?.knowledge?.status === 'queued' || run?.knowledge?.status === 'running';
 export const isBusy = (run?: WebRun) => run?.status === 'queued' || run?.status === 'running';
 
 const TONES = { queued: 'pending', running: 'maintenance', done: 'running', failed: 'failed' } as const;

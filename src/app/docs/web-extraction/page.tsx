@@ -15,9 +15,12 @@ const SECTIONS = [
 	{ id: 'what', title: 'What it is' },
 	{ id: 'start', title: 'Reading a website' },
 	{ id: 'sites', title: 'Websites read' },
-	{ id: 'audit', title: 'The audit' },
-	{ id: 'pages', title: 'Pages and files' },
-	{ id: 'page', title: 'One page' },
+	{ id: 'choose', title: 'Choosing what to use' },
+	{ id: 'generate', title: 'Generating the knowledge base' },
+	{ id: 'knowledge', title: 'The knowledge base' },
+	{ id: 'audit', title: 'SEO audit' },
+	{ id: 'pages', title: 'Every address' },
+	{ id: 'page', title: 'One page in the audit' },
 	{ id: 'details', title: 'Site details' },
 	{ id: 'download', title: 'Downloads' },
 	{ id: 'again', title: 'Reading it again' },
@@ -34,7 +37,7 @@ const WebExtractionDocs = () => {
 			<GuideHeader
 				href='/docs/web-extraction'
 				title='Web extraction'
-				description='How to read a whole website, see what’s wrong with it, and keep everything written on it.'
+				description='How to read a whole website, choose what matters on it, and have AI write a knowledge base from that.'
 				open={{ href: '/web-extraction', label: 'Open Web extraction' }}
 				mb={2}
 			/>
@@ -50,10 +53,14 @@ const WebExtractionDocs = () => {
 						id='what'
 						title='What it is'>
 						<P>
-							Give Web extraction an address and it opens every page of that website it can find. It checks each page for problems and
-							saves the text, tables, contact details and linked files. No AI is used, so nothing is rewritten and it costs no credits.
+							Give Web extraction an address and it opens every page of that website it can find and lists them with everything written on
+							them. You select the pages and sections that matter, and Claude writes a knowledge base from those.
 						</P>
-						<P>The text isn’t added to any chatbot yet. Building a knowledge base from it is the next step.</P>
+						<P>
+							Reading a website uses no AI and costs nothing. Only generating the knowledge base does, and you see the cost first. It also
+							checks every page for problems, under SEO audit.
+						</P>
+						<Note>The knowledge base isn’t connected to a chatbot yet.</Note>
 					</Section>
 
 					<Section
@@ -92,8 +99,76 @@ const WebExtractionDocs = () => {
 					</Section>
 
 					<Section
+						id='choose'
+						title='Choosing what to use'>
+						<P>
+							Contents lists every page with text. Open one to read it, cut into sections at its headings. Tick a page to use all of it, or tick
+							single sections. Nothing is ticked at the start.
+						</P>
+						<Terms
+							head={['In the list', 'What it means']}
+							rows={[
+								['A folder, like /product/…', 'Five or more pages under the same address. Its tick selects them all.'],
+								['Files', 'PDF, Word, Excel and CSV files the pages link to.'],
+								['Text on many pages', 'Text that repeats across the website, such as an address or a delivery notice. It’s kept once here instead of on each page.'],
+								['Some text may be missing', 'Part of the page is loaded by JavaScript after it opens, so it couldn’t be read. Check the page before you rely on it.'],
+								['Same text as another page', 'A copy. Select all leaves copies out; you can still tick one yourself.'],
+							]}
+						/>
+						<P>
+							Search looks in titles, addresses and the text itself. Select all then ticks everything the search found, on every screen of the
+							list. Ticks are saved as you make them.
+						</P>
+					</Section>
+
+					<Section
+						id='generate'
+						title='Generating the knowledge base'>
+						<List
+							ordered
+							items={[
+								<>Tick what you want. The bar at the bottom shows how many pages and words that is.</>,
+								<>Press Generate knowledge base. It says what will be written and what it’s likely to cost.</>,
+								<>Choose a model and confirm. You can leave the page; it carries on.</>,
+							]}
+						/>
+						<P>
+							A website has one knowledge base, and your ticks say what’s in it. When you change them and press Update knowledge base, only new
+							and changed pages are written. Pages you unticked are taken out, and the rest stay as they are.
+						</P>
+						<P>
+							The old entries stay until the new ones are all written. If something goes wrong, or you press Stop, nothing changes, though the
+							parts already written are still charged.
+						</P>
+						<Note>
+							Only the text you ticked is sent to Anthropic, with the key under Hades → Config. One go can use up to 2,000,000 characters.
+						</Note>
+					</Section>
+
+					<Section
+						id='knowledge'
+						title='The knowledge base'>
+						<Terms
+							head={['Kind', 'What it is']}
+							rows={[
+								['Article', 'One topic explained in plain sentences.'],
+								['Question', 'Something a customer would ask, with its answer.'],
+								['Fact', 'One short thing to look up, such as a price, phone number or address.'],
+							]}
+						/>
+						<P>
+							Every entry links to the page it came from. AI can make mistakes, so numbers, emails and links that aren’t on that page are
+							marked. Filter by To check, compare them with the page, then press It’s correct or delete the entry.
+						</P>
+						<P>
+							A deleted entry can come back when its page is written again. To keep something out, untick its section. Write all again rewrites
+							every ticked page, for example with a better model.
+						</P>
+					</Section>
+
+					<Section
 						id='audit'
-						title='The audit'>
+						title='SEO audit'>
 						<P>Problems are listed with the most serious first. Press one to see its pages.</P>
 						<Terms
 							head={['Mark', 'What it means']}
@@ -111,8 +186,8 @@ const WebExtractionDocs = () => {
 
 					<Section
 						id='pages'
-						title='Pages and files'>
-						<P>Everything found is listed with what happened to it.</P>
+						title='Every address'>
+						<P>Below the problems, everything found is listed with what happened to it. Open one to see its text, links, images and data.</P>
 						<Terms
 							head={['Result', 'What it means']}
 							rows={[
@@ -129,13 +204,13 @@ const WebExtractionDocs = () => {
 						/>
 						<P>
 							Text that repeats on many pages, such as a delivery notice, is kept once under Shared text. Pages that say the same as another
-							are marked as copies. That keeps the knowledge base from learning the same thing many times.
+							are marked as copies.
 						</P>
 					</Section>
 
 					<Section
 						id='page'
-						title='One page'>
+						title='One page in the audit'>
 						<Terms
 							head={['Tab', 'What it shows']}
 							rows={[
@@ -177,7 +252,12 @@ const WebExtractionDocs = () => {
 							Press Read again after a website changes, or to try other options. The new reading replaces the old one. If the website can’t be
 							opened at all, the old one stays.
 						</P>
-						<Note tone='warn'>Deleting a website here deletes its audit and everything read from it. It can’t be undone.</Note>
+						<P>
+							Your ticks and the knowledge base stay. Pages whose ticked text changed are marked, so Update knowledge base writes only those.
+							Pages no longer on the website are taken out at the next update. A page that couldn’t be opened this time keeps its entries. New
+							pages aren’t ticked for you.
+						</P>
+						<Note tone='warn'>Deleting a website here deletes everything read from it, its knowledge base and its audit. It can’t be undone.</Note>
 					</Section>
 
 					<Section

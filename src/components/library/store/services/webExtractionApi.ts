@@ -1,6 +1,6 @@
 import mainApi, { routeTags } from './mainApi';
 import { saveFile } from './bulkApi';
-import { DocBlock, DocChunk } from './docExtractionApi';
+import { DocBlock, DocChunk, DocKnowledgeEntry, DocKnowledgeKind } from './docExtractionApi';
 
 /**
  * Web extraction (backend routes-admin/webExtraction.router, docs/web-extraction WX-03): a whole website read and
@@ -40,7 +40,74 @@ export type WebRun = {
 	createdAt: string;
 	finishedAt?: string;
 	ms?: number;
+	knowledge: WebKnowledge | null;
 };
+
+/** Writing the knowledge base from what's ticked: the last build, and what's in the knowledge base now. */
+export type WebKnowledge = {
+	status: 'queued' | 'running' | 'done' | 'failed';
+	model: string;
+	modelName: string;
+	progress: { done: number; of: number };
+	/** Pages this build writes, and pages it takes out. */
+	writing: number;
+	removing: number;
+	counts: { article: number; qa: number; fact: number; check: number } | null;
+	usd: number;
+	notes: string[];
+	error: string;
+	finishedAt?: string;
+};
+
+/** Ticked: the whole page, some of its sections, or not. */
+export type WebTick = 'all' | 'some' | '';
+/** To be written, in the knowledge base, changed since it was written, to be taken out. */
+export type WebPickState = 'new' | 'in' | 'changed' | 'out' | '';
+export type WebItem = {
+	_id: string;
+	key: string;
+	kind: 'page' | 'file' | 'shared';
+	url: string;
+	title: string;
+	type?: string;
+	words: number;
+	tick: WebTick;
+	state: WebPickState;
+	/** No text without JavaScript; or some of it probably missing. */
+	needsJs?: boolean;
+	partial?: boolean;
+	duplicateOf?: string;
+};
+export type WebFolder = { path: string; pages: number; able: number; ticked: number; words: number };
+export type WebSummary = { pages: number; words: number; new: number; changed: number; out: number; in: number };
+export type WebContents = {
+	items: WebItem[];
+	total: number;
+	/** How many of everything listed can be ticked. */
+	able: number;
+	folders: WebFolder[];
+	missing: { total: number; gone: number; pages: { key: string; url: string; title: string; state: 'gone' | 'unread' }[] };
+	summary: WebSummary;
+};
+export type WebContentsQuery = { id: string; version?: string; page: number; limit: number; q?: string; folder?: string; state?: string };
+export type WebOpened = WebItem & { entries: number; sections: { id: string; title: string; words: number; ticked: boolean; blocks: DocBlock[] }[] };
+/** One page's sections, one page whole, or everything a list shows. */
+export type WebPick = { page: string; sections: string[] } | { on: boolean; page?: string; q?: string; folder?: string; state?: string };
+export type WebKnowledgePlan = {
+	/** Pages to write, how many of them for the first time, to take out (and their entries), and left as they are. */
+	write: number;
+	isNew: number;
+	out: number;
+	outEntries: number;
+	keep: number;
+	chars: number;
+	tooMuch: boolean;
+	maxChars: number;
+	hasKey: boolean;
+	model: string;
+	models: { value: string; label: string; usd: { low: number; high: number } }[];
+};
+export type WebKnowledgeEntry = DocKnowledgeEntry & { page: string; url: string; pageTitle: string };
 
 export type WebOutcome = 'ok' | 'redirect' | 'broken' | 'refused' | 'unreachable' | 'blocked' | 'skipped' | 'other' | 'unreadable';
 export type WebPageRow = {
@@ -89,6 +156,8 @@ export type WebPagesQuery = { id: string; version?: string; page: number; limit:
 export type WebExportFormat = 'md' | 'json' | 'csv';
 
 const TAG = 'web-extraction';
+/** What's ticked: apart from TAG, so a tick doesn't fetch the website again. */
+const PICKS = 'web-extraction-picks';
 
 export const webExtractionApi = mainApi.injectEndpoints({
 	endpoints: builder => ({
@@ -109,6 +178,46 @@ export const webExtractionApi = mainApi.injectEndpoints({
 			query: ({ id, page }) => `${TAG}/${id}/pages/${page}`,
 			structuralSharing: false,
 			keepUnusedDataFor: 30,
+		}),
+		/** `version` changes when the website is read or its knowledge base is written. */
+		webContents: builder.query<WebContents, WebContentsQuery>({
+			query: ({ id, version: _version, ...params }) => ({ url: `${TAG}/${id}/contents`, params }),
+			providesTags: () => routeTags(PICKS),
+		}),
+		webContent: builder.query<WebOpened, { id: string; version?: string; page: string }>({
+			query: ({ id, page }) => `${TAG}/${id}/contents/${page}`,
+			providesTags: () => routeTags(PICKS),
+			keepUnusedDataFor: 30,
+		}),
+		webPick: builder.mutation<{ summary: WebSummary }, { id: string } & WebPick>({
+			query: ({ id, ...body }) => ({ url: `${TAG}/${id}/picks`, method: 'PUT', body }),
+			invalidatesTags: () => routeTags(PICKS),
+		}),
+		webKnowledgePlan: builder.query<WebKnowledgePlan, { id: string; again?: boolean }>({
+			query: ({ id, again }) => `${TAG}/${id}/knowledge/plan${again ? '?again=1' : ''}`,
+		}),
+		webKnowledgeEntries: builder.query<
+			{ entries: WebKnowledgeEntry[]; total: number },
+			{ id: string; version?: string; page: number; limit: number; kind?: DocKnowledgeKind; check?: '1'; q?: string; of?: string }
+		>({
+			query: ({ id, version: _version, ...params }) => ({ url: `${TAG}/${id}/knowledge`, params }),
+			providesTags: () => routeTags(TAG),
+		}),
+		webKnowledgeStart: builder.mutation<WebRun, { id: string; model: string; again?: boolean }>({
+			query: ({ id, ...body }) => ({ url: `${TAG}/${id}/knowledge`, method: 'POST', body }),
+			invalidatesTags: () => routeTags(TAG),
+		}),
+		webKnowledgeStop: builder.mutation<WebRun, string>({
+			query: id => ({ url: `${TAG}/${id}/knowledge/stop`, method: 'POST' }),
+			invalidatesTags: () => routeTags(TAG, PICKS),
+		}),
+		webKnowledgeChecked: builder.mutation<unknown, { id: string; entry: string }>({
+			query: ({ id, entry }) => ({ url: `${TAG}/${id}/knowledge/${entry}`, method: 'PATCH', body: { checked: true } }),
+			invalidatesTags: () => routeTags(TAG),
+		}),
+		webKnowledgeDelete: builder.mutation<unknown, { id: string; entry: string }>({
+			query: ({ id, entry }) => ({ url: `${TAG}/${id}/knowledge/${entry}`, method: 'DELETE' }),
+			invalidatesTags: () => routeTags(TAG),
 		}),
 		webExtractionStart: builder.mutation<WebRun, { url: string } & WebOptions>({
 			query: body => ({ url: TAG, method: 'POST', body }),
@@ -148,6 +257,15 @@ export const {
 	useWebExtractionRunQuery,
 	useWebExtractionPagesQuery,
 	useWebExtractionPageQuery,
+	useWebContentsQuery,
+	useWebContentQuery,
+	useWebPickMutation,
+	useWebKnowledgePlanQuery,
+	useWebKnowledgeEntriesQuery,
+	useWebKnowledgeStartMutation,
+	useWebKnowledgeStopMutation,
+	useWebKnowledgeCheckedMutation,
+	useWebKnowledgeDeleteMutation,
 	useWebExtractionStartMutation,
 	useWebExtractionStopMutation,
 	useWebExtractionRerunMutation,
