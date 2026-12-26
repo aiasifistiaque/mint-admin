@@ -1,4 +1,4 @@
-import { Blocks, Building2, Coins, Component, FileSearch, FileText, Globe, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
+import { Blocks, Building2, Coins, Component, CreditCard, FileSearch, FileText, Globe, Images, LayoutDashboard, LayoutTemplate, LucideIcon, MailCheck, Palette, PanelLeft, ShieldCheck, Sparkles } from 'lucide-react';
 
 export type Guide = {
 	href: string;
@@ -115,6 +115,21 @@ export const GUIDES: Guide[] = [
 			{ id: 'charge', title: 'The charge' },
 			{ id: 'models', title: 'Model prices' },
 			{ id: 'examples', title: 'What a reply costs' },
+		],
+	},
+	{
+		href: '/docs/hades-payments',
+		title: 'Hades payments',
+		name: 'Hades payments',
+		description: 'Take payments for credits and plans with Polar or Paddle, on the sandbox or for real.',
+		icon: CreditCard,
+		group: 'Everyday tools',
+		topics: [
+			{ id: 'choose', title: 'Choosing the gateway' },
+			{ id: 'polar', title: 'Connecting Polar' },
+			{ id: 'paddle', title: 'Connecting Paddle' },
+			{ id: 'test', title: 'Trying a payment' },
+			{ id: 'live', title: 'Going live' },
 		],
 	},
 	{

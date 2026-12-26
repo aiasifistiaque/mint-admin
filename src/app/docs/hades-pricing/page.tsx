@@ -49,7 +49,7 @@ const HadesPricingDocs = () => {
 							head={['Customer picks', 'They pay']}
 							rows={[
 								[<b key='own'>Their own key</b>, 'The basic fee only. Their AI provider bills them for the AI, and they use no credits.'],
-								[<b key='hades'>Hades AI</b>, 'The basic fee, plus credits bought from us for every reply.'],
+								[<b key='hades'>Hades AI</b>, 'The basic fee, plus credits bought from us for every reply and website analysis.'],
 							]}
 						/>
 						<P>
@@ -151,7 +151,7 @@ const HadesPricingDocs = () => {
 							for the whole request. Switch on <b>Costs more for long prompts</b> and enter both the size and the higher prices.
 						</P>
 						<Note tone='warn'>
-							A model that isn’t in this list can’t be charged in credits. Add a model here before choosing it on Hades AI.
+							A model that isn’t in this list can’t be charged in credits. Add a model here before choosing it on Hades AI. The model Hades AI answers with can’t be removed.
 						</Note>
 					</Section>
 

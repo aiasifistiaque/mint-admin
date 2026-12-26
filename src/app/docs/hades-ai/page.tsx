@@ -64,8 +64,8 @@ const HadesAiDocs = () => {
 									<b>Anthropic</b> is recommended. The prices on Token pricing start as Anthropic’s, so credits match the bill.
 								</>,
 								<>
-									<b>OpenAI</b> and <b>Gemini</b> work the same way. Add their model’s prices on Token pricing first, or replies on
-									them can’t be charged in credits.
+									<b>OpenAI</b> and <b>Gemini</b> work the same way. Add their model’s prices on Token pricing first: Hades AI can’t
+									be switched to a model without a price.
 								</>,
 								<>
 									<b>RunPod</b> needs no key, but it can’t save leads by itself.
@@ -89,8 +89,8 @@ const HadesAiDocs = () => {
 							]}
 						/>
 						<P>
-							A model with no price on Token pricing is marked in red: replies on it would cost you money that no credit pays
-							back.
+							A model with no price on Token pricing is marked in red. Hades AI can’t answer with it, as replies on it would cost
+							you money that no credit pays back.
 						</P>
 					</Section>
 
@@ -114,8 +114,9 @@ const HadesAiDocs = () => {
 							<A href='/docs/hades-pricing'>Token pricing</A>.
 						</P>
 						<P>
-							Until credits are switched on, the only limit is Replies a day above, for each agent. Watch the usage on the
-							provider’s console, and set a spend limit there.
+							While live payments are on, a customer without credits gets no replies on Hades AI. Until then replies go on for free
+							when credits run out, and the only limit is Replies a day above, for each agent:{' '}
+							<A href='/docs/hades-payments#credits'>what uses credits</A>. Set a spend limit on the provider’s console as well.
 						</P>
 					</Section>
 				</Box>
